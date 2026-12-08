@@ -32,6 +32,8 @@ extern const ConfigKey kEnableSearchHistoryShortcutsConfigKey;
 
 extern const ConfigKey kBpmColumnPrecisionConfigKey;
 
+extern const ConfigKey kApplyTrackColorConfigKey;
+
 extern const ConfigKey kApplyPlayedTrackColorConfigKey;
 
 /// +/- BPM tolerance of the harmonic highlighter in percent, 0 is Off.
