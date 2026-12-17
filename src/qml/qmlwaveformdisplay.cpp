@@ -313,7 +313,20 @@ std::chrono::microseconds QmlWaveformDisplay::fromTimerToNextSync(const Performa
     if (m_pTrack) {
         return m_syncInterval;
     }
-    return m_syncInterval + std::chrono::microseconds(m_timer.difference(timer).toIntegerMicros());
+    auto toNextSync = m_syncInterval +
+            std::chrono::microseconds(m_timer.difference(timer).toIntegerMicros());
+    // The last frame swap can predate the reference time of the most recent
+    // audio callback by up to a full frame interval, which makes this sum
+    // negative. As in VSyncThread::fromTimerToNextSync(), a negative value
+    // means an outdated frame is being rendered, so aim at the next one
+    // instead. Without this, VisualPlayPosition::calcOffsetAtNextVSync()
+    // reports an outdated position request on every late frame.
+    if (m_syncInterval.count() > 0) {
+        while (toNextSync.count() < 0) {
+            toNextSync += m_syncInterval;
+        }
+    }
+    return toNextSync;
 }
 
 void QmlWaveformDisplay::slotFrameSwapped() {

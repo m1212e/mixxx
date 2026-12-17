@@ -60,5 +60,7 @@ void BPMDelegate::paintItem(
     QStyleOptionViewItem opt = option;
     opt.state &= ~QStyle::State_Selected;
     opt.backgroundBrush = QBrush();
+    // Breeze would otherwise cover the tint with an opaque alternate row fill.
+    opt.features &= ~QStyleOptionViewItem::Alternate;
     drawCheckboxItem(painter, opt);
 }
